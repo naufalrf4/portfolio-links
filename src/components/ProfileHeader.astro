@@ -1,52 +1,57 @@
 ---
+import type { AboutData } from '../types';
+
 interface Props {
   name: string;
-  bio: string;
+  bio: string | null;
   avatarUrl?: string;
   tagline?: string;
+  availabilityStatus?: AboutData['availabilityStatus'];
 }
 
-const { name, bio, avatarUrl, tagline } = Astro.props;
-const initial = name.charAt(0).toUpperCase();---
+const { name, bio, avatarUrl, tagline, availabilityStatus } = Astro.props;
+const initial = name.charAt(0).toUpperCase();
+---
 
-<div class="homepage-reveal flex flex-col items-center gap-5 py-6 md:gap-6 md:py-7">
-  <div class="relative">
-    <div class="homepage-reveal-pop relative avatar-round bg-surface p-2.5 surface-raised motion-base md:scale-110">
-      <div class="w-28 h-28 md:w-32 md:h-32 avatar-round overflow-hidden bg-surface surface-sunken flex items-center justify-center">
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={name}
-            width="120"
-            height="120"
-            class="w-full h-full object-cover"
-          />
-        ) : (
-          <div class="w-full h-full flex items-center justify-center text-3xl font-bold bg-teal text-on-accent md:text-4xl">
-            {initial}
-          </div>
-        )}
-      </div>
+<header>
+  <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+    <div aria-hidden="true" class="relative grid size-16 shrink-0 place-items-center overflow-hidden avatar-round bg-teal font-display text-3xl font-bold text-on-accent sm:size-20">
+      {initial}
+      {avatarUrl && (
+        <img
+          src={avatarUrl}
+          alt=""
+          width="80"
+          height="80"
+          class="absolute inset-0 size-full object-cover"
+          onerror="this.remove()"
+        />
+      )}
     </div>
-    <div class="absolute -bottom-1 -right-1 avatar-round bg-surface p-1.5 surface-raised-sm animate-bounce">
-      <span class="text-base md:text-lg">👋</span>
+    <div class="min-w-0 grow basis-40">
+      <h1 class="text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{name}</h1>
+      {tagline && <p class="mt-1 text-sm font-medium sm:text-base">{tagline}</p>}
     </div>
   </div>
-
-  <div class="text-center space-y-3 md:space-y-3.5">
-    <h1 class="homepage-reveal-soft text-2xl font-bold tracking-tight text-foreground font-display md:text-3xl" style="animation-delay: 0.08s">{name}</h1>
-    {tagline && (
-      <p class="homepage-reveal-soft text-base font-medium text-accent md:text-xl" style="animation-delay: 0.14s">{tagline}</p>
-    )}
-    <p class="homepage-reveal-soft mx-auto max-w-xl text-sm leading-7 text-foreground-muted md:text-base" style="animation-delay: 0.2s">
-      {bio}
-    </p>
-  </div>
-
-  <div class="homepage-reveal-soft flex items-center gap-2 badge-pill bg-surface px-3.5 py-2 surface-raised-sm" style="animation-delay: 0.28s">
-    <span class="w-2.5 h-2.5 avatar-round bg-green animate-pulse" />
-    <span class="text-xs md:text-sm text-foreground-muted font-medium">
-      Available for work
-    </span>
-  </div>
-</div>
+  {bio && <p class="mt-4 text-sm leading-relaxed text-foreground-muted sm:text-base">{bio}</p>}
+  {availabilityStatus && (
+    <div class="mt-3 flex items-center gap-2 text-sm font-medium">
+      <span
+        aria-hidden="true"
+        class:list={[
+          'size-2 shrink-0 avatar-round',
+          availabilityStatus === 'available'
+            ? 'bg-green'
+            : availabilityStatus === 'busy'
+              ? 'bg-amber'
+              : 'bg-text-tertiary',
+        ]}
+      />
+      {availabilityStatus === 'available'
+        ? 'Available for work'
+        : availabilityStatus === 'busy'
+          ? 'Limited availability'
+          : 'Not available'}
+    </div>
+  )}
+</header>

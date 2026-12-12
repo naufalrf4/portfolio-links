@@ -94,20 +94,7 @@ export function normalizeUrl(url: string): string {
   return metadata?.normalizedUrl ?? normalizeComparableUrl(url);
 }
 
-export function isSocialProfileLink(link: ProfileLink): boolean {
-  return detectSocialPlatform(link) !== null;
-}
-
-export function getWebsiteLinkKind(
-  link: ProfileLink
-): 'briefcase' | 'book-open' | 'file-text' | 'code' | 'globe' {
-  const label = link.label.toLowerCase();
-  const icon = link.icon?.toLowerCase() || '';
-  const combined = `${label} ${icon}`;
-
-  if (combined.includes('portfolio')) return 'briefcase';
-  if (combined.includes('blog')) return 'book-open';
-  if (combined.includes('resume') || combined.includes('cv')) return 'file-text';
-  if (combined.includes('project') || combined.includes('code')) return 'code';
-  return 'globe';
+// Admin's seeded blog destination predates the Public route rename.
+export function destinationUrl(url: string): string {
+  return url.replace(/^https:\/\/naufalrf\.net\/blogs\/?(?=[?#]|$)/, 'https://naufalrf.net/publications');
 }
