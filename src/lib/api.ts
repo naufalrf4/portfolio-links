@@ -75,14 +75,12 @@ export async function getAboutData(): Promise<AboutData> {
   const aboutData = await apiFetch<AdminAboutData>('/api/v1/public/about');
 
   return {
-    fullName: aboutData?.fullName || 'NaufalRF',
-    tagline: aboutData?.tagline || 'Full-Stack Engineer',
+    fullName: aboutData?.fullName || 'Naufal Rizqullah Firdaus',
+    tagline: aboutData?.tagline || null,
     shortBio: aboutData?.shortBio || null,
-    bio:
-      aboutData?.shortBio ||
-      aboutData?.bio ||
-      'Building scalable web applications. Open to collaboration and opportunities.',
+    bio: aboutData?.shortBio || aboutData?.bio || null,
     avatarUrl: aboutData?.avatarUrl || null,
+    availabilityStatus: aboutData?.availabilityStatus || null,
     socialLinks: Array.isArray(aboutData?.socialLinks)
       ? aboutData.socialLinks.map((link) => ({
           platform: link.platform,

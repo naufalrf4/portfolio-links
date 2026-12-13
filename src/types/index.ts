@@ -15,6 +15,7 @@ export interface AboutData {
   shortBio?: string | null;
   bio: string | null;
   avatarUrl: string | null;
+  availabilityStatus: AdminAboutData['availabilityStatus'];
   socialLinks: SocialLink[];
 }
 

@@ -356,40 +356,49 @@ export function LivePresencePill({ socketUrl, pagePath, pageLabel }: LivePresenc
         );
       })}
     </div>
-    <div className="fixed right-16 top-4 z-[52] flex justify-end md:right-[4.5rem] lg:bottom-8 lg:left-6 lg:right-auto lg:top-auto lg:justify-start">
-      <div className="pointer-events-auto flex flex-col items-end gap-3 lg:items-start">
+    <div
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (isOpen && event.key === 'Escape') {
+          setIsOpen(false);
+          event.currentTarget.querySelector('button')?.focus();
+        }
+      }}
+    >
         <button
           type="button"
+          aria-expanded={isOpen}
           onClick={() => setIsOpen((open) => !open)}
-          className="inline-flex max-w-[calc(100vw-2.5rem)] items-center justify-center gap-2 badge-pill border border-[var(--border)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--text-secondary)] surface-raised-sm motion-base hover:-translate-y-0.5 md:max-w-[260px] md:px-4 md:py-2 md:text-[11px]"
+          className="inline-flex min-h-11 items-center gap-2 shape-inner px-2 font-mono text-sm hover:bg-bg-elevated active:bg-bg-card"
         >
-          <span className="inline-flex items-center gap-2 badge-pill bg-[var(--bg-elevated)] px-2 py-1 surface-sunken-sm md:px-2.5">
-            <span
-              className={`h-2.5 w-2.5 avatar-round ${status === 'connected' ? 'bg-green' : status === 'connecting' ? 'bg-amber' : 'bg-[var(--text-tertiary)]'}`}
-            />
-            <Activity size={11} className="hidden text-[var(--teal)] md:block" />
-            <span className="md:hidden">{participants.length} Online</span>
-            <span className="hidden md:inline">{participants.length} Online</span>
-          </span>
+          <Activity aria-hidden="true" size={18} className={status === 'connected' ? 'text-green' : status === 'connecting' ? 'text-amber' : 'text-text-secondary'} />
+          {participants.length} Online
         </button>
 
         {isOpen ? (
-          <div className="w-[min(calc(100vw-5.5rem),360px)] shape-container border border-[var(--border)] bg-[var(--bg-card)] p-3 surface-raised lg:w-[min(92vw,360px)]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Shared portfolio presence"
+            className="absolute left-0 top-full z-[52] max-h-[70svh] w-full max-w-sm overflow-y-auto shape-container border border-line bg-bg-card p-3 surface-raised"
+          >
             <div className="mb-2 flex items-center justify-between px-1">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-tertiary)]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                   Live now
                 </p>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">
                   Shared portfolio presence
                 </p>
               </div>
-              <span className="badge-pill bg-[var(--bg-elevated)] px-2.5 py-1 text-[10px] font-semibold text-[var(--teal)] surface-sunken-sm">
+              <span className="font-mono text-sm text-text-primary">
                 {participants.length}
               </span>
             </div>
 
-            <div className="max-h-[40vh] space-y-2 overflow-y-auto pr-1">
+            <div className="space-y-2">
               {participants.map((participant) => (
                 <div
                   key={`${participant.id}-${participant.pageLabel}`}
@@ -405,7 +414,7 @@ export function LivePresencePill({ socketUrl, pagePath, pageLabel }: LivePresenc
                         {participant.name}
                       </p>
                     </div>
-                    <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-tertiary)]">
+                    <p className="mt-1 text-xs font-medium text-text-secondary">
                       {participant.pageLabel}
                     </p>
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -413,7 +422,7 @@ export function LivePresencePill({ socketUrl, pagePath, pageLabel }: LivePresenc
                     </p>
                   </div>
                   {participant.id === selfId ? (
-                    <span className="shrink-0 badge-pill bg-[var(--teal-soft)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--teal)]">
+                    <span className="shrink-0 text-xs font-semibold text-text-primary">
                       Here
                     </span>
                   ) : null}
@@ -422,7 +431,6 @@ export function LivePresencePill({ socketUrl, pagePath, pageLabel }: LivePresenc
             </div>
           </div>
         ) : null}
-      </div>
     </div>
     </>
   );

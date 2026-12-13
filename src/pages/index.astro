@@ -7,7 +7,7 @@ import ProfileHeader from '../components/ProfileHeader.astro';
 import LinkButtons from '../components/LinkButtons.astro';
 import SocialIcons from '../components/SocialIcons.astro';
 import { getLinksPageData, logger } from '../lib/api';
-import { detectSocialPlatform, isSocialProfileLink, normalizeUrl } from '../lib/link-classification';
+import { detectSocialPlatform, destinationUrl, normalizeUrl } from '../lib/link-classification';
 import type { AboutData, ProfileLink, SocialLink } from '../types';
 
 const currentYear = new Date().toLocaleDateString('en-CA', {
@@ -16,10 +16,11 @@ const currentYear = new Date().toLocaleDateString('en-CA', {
 });
 
 const fallbackAboutData: AboutData = {
-  fullName: 'NaufalRF',
-  tagline: 'Full-Stack Engineer',
-  bio: 'Building scalable web applications. Open to collaboration and opportunities.',
+  fullName: 'Naufal Rizqullah Firdaus',
+  tagline: null,
+  bio: null,
   avatarUrl: null,
+  availabilityStatus: null,
   socialLinks: [],
 };
 
@@ -54,11 +55,12 @@ const allSocialLinks: SocialLink[] = links
   });
 
 const socialLinkUrls = new Set(allSocialLinks.map((link) => normalizeUrl(link.url)));
-const websiteLinks = links.filter(
-  (link) => !isSocialProfileLink(link) && !socialLinkUrls.has(normalizeUrl(link.url))
-);
+const websiteLinks = links
+  .filter((link) => !socialLinkUrls.has(normalizeUrl(link.url)))
+  .map((link) => ({ ...link, url: destinationUrl(link.url) }));
 const presenceSocketUrl =
-  process.env.PUBLIC_CURSOR_WS_URL?.trim() || import.meta.env.PUBLIC_CURSOR_WS_URL?.trim() || 'ws://localhost:3006/ws';---
+  process.env.PUBLIC_CURSOR_WS_URL?.trim() || import.meta.env.PUBLIC_CURSOR_WS_URL?.trim() || 'ws://localhost:3006/ws';
+---
 
 <BaseLayout
   title="Links"
@@ -74,25 +76,19 @@ const presenceSocketUrl =
         name: aboutData.fullName || 'Naufal Rizqullah Firdaus',
         alternateName: 'NaufalRF',
         url: 'https://links.naufalrf.net',
-        description:
-          aboutData.bio ||
-          'Official profile links for Naufal Rizqullah Firdaus, full-stack engineer and builder of web, automation, and AI-powered systems.',
+        ...(aboutData.bio ? { description: aboutData.bio } : {}),
         sameAs: allSocialLinks.map((link) => link.url),
       })}
     />
   </Fragment>
-  <LivePresencePill client:load socketUrl={presenceSocketUrl} pagePath="/links" pageLabel="Links" />
-  <div class="fixed right-4 top-4 z-50">
-    <ThemeToggler client:load />
-  </div>
-  <main class="relative min-h-screen overflow-hidden bg-background px-4 py-10 sm:px-5 sm:py-12">
-    <div class="pointer-events-none absolute inset-0">
-      <div class="absolute left-[-6rem] top-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,var(--teal-glow),transparent_68%)] blur-2xl"></div>
-      <div class="absolute right-[-4rem] top-1/4 h-56 w-56 rounded-full bg-[radial-gradient(circle,var(--amber-soft),transparent_72%)] blur-3xl"></div>
-      <div class="absolute bottom-[-3rem] left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,var(--teal-soft),transparent_70%)] blur-3xl"></div>
+  <main class="mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center gap-3 px-3 py-4 sm:gap-4 sm:px-6 sm:py-8 [overflow-wrap:anywhere]">
+    <div class="relative flex items-center justify-between gap-3">
+      <LivePresencePill client:load socketUrl={presenceSocketUrl} pagePath="/links" pageLabel="Links" />
+      <div class="signal-line grow" aria-hidden="true"></div>
+      <ThemeToggler client:load />
     </div>
 
-    <section class="relative mx-auto flex w-full max-w-[40rem] flex-col gap-7 shape-container border border-[var(--border)] bg-[var(--bg-card)] px-5 py-8 surface-raised sm:px-7 sm:py-9 lg:max-w-[44rem] lg:px-8">
+    <div class="identity-panel shape-container border border-line bg-bg-card p-4 sm:p-6">
       {errorMessage ? (
         <ErrorState message={errorMessage} />
       ) : (
@@ -100,26 +96,23 @@ const presenceSocketUrl =
           <ProfileHeader
             name={aboutData.fullName}
             tagline={aboutData.tagline ?? undefined}
-            bio={aboutData.bio ?? ''}
+            bio={aboutData.bio}
             avatarUrl={aboutData.avatarUrl ?? undefined}
+            availabilityStatus={aboutData.availabilityStatus}
           />
-          {allSocialLinks.length > 0 && (
-            <div class="flex justify-center pt-1">
-              <SocialIcons links={allSocialLinks} />
-            </div>
+          {(allSocialLinks.length > 0 || websiteLinks.length > 0) && (
+            <nav aria-label="Links" class="mt-4 space-y-4">
+              {allSocialLinks.length > 0 && <SocialIcons links={allSocialLinks} />}
+              {websiteLinks.length > 0 && <LinkButtons links={websiteLinks} />}
+            </nav>
           )}
-          {websiteLinks.length > 0 && (
-            <div class="w-full">
-              <LinkButtons links={websiteLinks} />
-            </div>
-          )}
-          <footer class="pt-2 text-center">
-            <p class="text-sm text-foreground-muted">
-              © {currentYear} Naufal Rizqullah Firdaus.
-            </p>
-          </footer>
         </>
       )}
-    </section>
+    </div>
+    {!errorMessage && (
+      <footer class="text-center text-sm text-foreground-muted">
+        © {currentYear} Naufal Rizqullah Firdaus.
+      </footer>
+    )}
   </main>
 </BaseLayout>
